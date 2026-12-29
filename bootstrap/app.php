@@ -13,30 +13,20 @@ $app = Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        // Log error details to stderr for Vercel logs, then render a plain response.
+        // Log error details to stderr for Vercel logs.
         $exceptions->report(function (\Throwable $e) {
             Log::channel('stderr')->error($e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString(),
             ]);
-        });
-
-        // Serve a plain-text error response without touching the container (so the
-        // original error is never masked by a second, unhandled exception).
-        $exceptions->render(function (\Throwable $e) {
-            return new \Illuminate\Http\Response(
-                "<h1>Application Error</h1><pre>" . htmlspecialchars($e->getMessage() . "\n" . $e->getTraceAsString()) . "</pre>",
-                500,
-                ['Content-Type' => 'text/plain; charset=utf-8']
-            );
         });
     })
     ->create();
