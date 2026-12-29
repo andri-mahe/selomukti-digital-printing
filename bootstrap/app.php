@@ -49,4 +49,21 @@ if (getenv('VERCEL') || isset($_ENV['VERCEL']) || !is_writable(dirname(__DIR__).
     $app->useStoragePath($storagePath);
 }
 
+// On Vercel (serverless, read-only filesystem) fall back to a writable SQLite
+// database in /tmp. If a seeded database ships with the app, copy it to /tmp
+// on cold start so the app runs immediately without needing an external DB.
+if (getenv('VERCEL') || isset($_ENV['VERCEL'])) {
+    $sqlitePath = '/tmp/database.sqlite';
+    if (!file_exists($sqlitePath) && file_exists(dirname(__DIR__).'/database/database.sqlite')) {
+        @copy(dirname(__DIR__).'/database/database.sqlite', $sqlitePath);
+    }
+    if (!file_exists($sqlitePath)) {
+        @touch($sqlitePath);
+    }
+    putenv('DB_CONNECTION=sqlite');
+    $_ENV['DB_CONNECTION'] = 'sqlite';
+    putenv('DB_DATABASE=' . $sqlitePath);
+    $_ENV['DB_DATABASE'] = $sqlitePath;
+}
+
 return $app;
