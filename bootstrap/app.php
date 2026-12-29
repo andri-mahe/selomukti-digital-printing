@@ -6,7 +6,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
-return Application::configure(basePath: dirname(__DIR__))
+$app = Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
@@ -36,4 +36,16 @@ return Application::configure(basePath: dirname(__DIR__))
                 500
             );
         });
-    })->create();
+    });
+
+if (getenv('VERCEL') || isset($_ENV['VERCEL']) || !is_writable(dirname(__DIR__).'/storage')) {
+    $storagePath = '/tmp/storage';
+    foreach (['', '/framework', '/framework/views', '/framework/cache', '/framework/sessions', '/logs'] as $dir) {
+        if (!is_dir($storagePath . $dir)) {
+            @mkdir($storagePath . $dir, 0777, true);
+        }
+    }
+    $app->useStoragePath($storagePath);
+}
+
+return $app->create();
