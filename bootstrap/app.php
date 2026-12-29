@@ -36,7 +36,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
                 500
             );
         });
-    });
+    );
+
+$app = $app->create();
 
 if (getenv('VERCEL') || isset($_ENV['VERCEL']) || !is_writable(dirname(__DIR__).'/storage')) {
     $storagePath = '/tmp/storage';
@@ -48,4 +50,4 @@ if (getenv('VERCEL') || isset($_ENV['VERCEL']) || !is_writable(dirname(__DIR__).
     $app->useStoragePath($storagePath);
 }
 
-return $app->create();
+return $app;
