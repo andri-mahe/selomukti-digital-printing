@@ -1,1 +1,3 @@
-*.sqlite*
+# Jangan ikuti semua *.sqlite* secara default.
+# database.sqlite (siap-pakai dengan seeder) disengaja dikomit agar aplikasi
+# bisa jalan di Vercel serverless tanpa PostgreSQL eksternal.
