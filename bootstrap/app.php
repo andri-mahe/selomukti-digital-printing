@@ -29,11 +29,13 @@ $app = Application::configure(basePath: dirname(__DIR__))
             ]);
         });
 
-        // Serve Vercel/CLI error page as plain text so we never trigger Blade re-compile.
-        $exceptions->render(function (\Throwable $e, Request $request) {
-            return response(
-                "<h1 style='color:red'>Application Error</h1><pre>" . htmlspecialchars($e->getMessage() . "\n" . $e->getTraceAsString()) . "</pre>",
-                500
+        // Serve a plain-text error response without touching the container (so the
+        // original error is never masked by a second, unhandled exception).
+        $exceptions->render(function (\Throwable $e) {
+            return new \Illuminate\Http\Response(
+                "<h1>Application Error</h1><pre>" . htmlspecialchars($e->getMessage() . "\n" . $e->getTraceAsString()) . "</pre>",
+                500,
+                ['Content-Type' => 'text/plain; charset=utf-8']
             );
         });
     })
