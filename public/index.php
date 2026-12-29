@@ -1,20 +1,8 @@
 <?php
 
-use Illuminate\Foundation\Application;
-use Illuminate\Http\Request;
-
-define('LARAVEL_START', microtime(true));
-
-// Determine if the application is in maintenance mode...
-if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php')) {
-    require $maintenance;
-}
-
-// Register the Composer autoloader...
-require __DIR__.'/../vendor/autoload.php';
-
-// Bootstrap Laravel and handle the request...
-/** @var Application $app */
-$app = require_once __DIR__.'/../bootstrap/app.php';
-
-$app->handleRequest(Request::capture());
+// Test plain PHP without Laravel bootstrap to verify Vercel PHP runtime
+echo "<html><body style='font-family:sans-serif; text-align:center; padding-top:50px;'>";
+echo "<h1>Selomukti Digital Printing</h1>";
+echo "<p style='color:green; font-weight:bold;'>Plain PHP works perfectly on Vercel!</p>";
+echo "<p>PHP Version: " . phpversion() . "</p>";
+echo "</body></html>";
