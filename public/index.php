@@ -1,8 +1,19 @@
 <?php
 
-// Test plain PHP without Laravel bootstrap to verify Vercel PHP runtime
-echo "<html><body style='font-family:sans-serif; text-align:center; padding-top:50px;'>";
-echo "<h1>Selomukti Digital Printing</h1>";
-echo "<p style='color:green; font-weight:bold;'>Plain PHP works perfectly on Vercel!</p>";
-echo "<p>PHP Version: " . phpversion() . "</p>";
-echo "</body></html>";
+define('LARAVEL_START', microtime(true));
+
+require __DIR__.'/../vendor/autoload.php';
+
+$app = require_once __DIR__.'/../bootstrap/app.php';
+
+// Test handling request
+try {
+    $kernel = $app->make(Illuminate\Contracts\Http\Kernel::class);
+    $response = $kernel->handle(
+        $request = Illuminate\Http\Request::capture()
+    );
+    $response->send();
+    $kernel->terminate($request, $response);
+} catch (\Throwable $e) {
+    echo "<h1>Bootstrap Error</h1><pre>" . htmlspecialchars($e->getMessage()) . "\n" . htmlspecialchars($e->getTraceAsString()) . "</pre>";
+}
